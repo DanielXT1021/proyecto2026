@@ -322,15 +322,15 @@ class OfflineSyncService extends ChangeNotifier {
     return localPlant.toSummary();
   }
 
-  /// Guarda una captura e inferencia preliminar localmente y la encola para
-  /// enviarse al servidor IA cuando vuelva la conexión.
+  /// Guarda una captura localmente (sin emitir un diagnóstico falso offline)
+  /// y la encola para enviarse al servidor IA cuando vuelva la conexión.
   Future<void> enqueueOfflineCaptureAnalysis({
     required int plantId,
     required String plantName,
     required String species,
     required Uint8List imageBytes,
     required String fileName,
-    required PlantAnalysis preliminaryAnalysis,
+    PlantAnalysis? preliminaryAnalysis,
     CameraCaptureAssessment? telemetry,
   }) async {
     final opId = _uuid.v4();
@@ -355,7 +355,7 @@ class OfflineSyncService extends ChangeNotifier {
       source: 'offline_smart_camera',
       localImageKey: blobKey,
       isPendingSync: true,
-      analysis: preliminaryAnalysis.copyWith(
+      analysis: preliminaryAnalysis?.copyWith(
         isPendingSync: true,
         plantId: plantId,
         plantName: plantName,

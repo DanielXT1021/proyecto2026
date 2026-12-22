@@ -66,11 +66,11 @@ class _AnalysisView extends StatelessWidget {
             SnackBar(content: Text(state.message), backgroundColor: cs.error),
           );
         }
-        if (state is AnalysisSuccess && state.queuedOffline) {
+        if (state is AnalysisQueuedOffline) {
           ScaffoldMessenger.of(ctx).showSnackBar(
             const SnackBar(
               content: Text(
-                'Sin conexión: captura y pre-análisis guardados. Se enviarán automáticamente cuando tengas internet.',
+                'Sin conexión: foto guardada. Se analizará automáticamente cuando vuelvas a tener internet.',
               ),
               duration: Duration(seconds: 4),
             ),
@@ -166,17 +166,24 @@ class _AnalysisView extends StatelessWidget {
                               CircularProgressIndicator(),
                               SizedBox(height: 16),
                               Text(
-                                'Procesando transferencia con módulo IA...',
+                                'Analizando imagen en el servidor...',
                                 style: TextStyle(fontWeight: FontWeight.w600),
                               ),
                               SizedBox(height: 6),
                               Text(
-                                'Si no hay red disponible se ejecutará el motor local resiliente.',
+                                'Si no hay conexión, la foto se guardará para analizarse al recuperar internet.',
                                 textAlign: TextAlign.center,
                               ),
                             ],
                           ),
                         ),
+                      );
+                    }
+                    if (state is AnalysisQueuedOffline) {
+                      return _QueuedOfflineView(
+                        state: state,
+                        onDone: () => ctx.pop(true),
+                        onRetry: () => ctx.read<AnalysisCubit>().reset(),
                       );
                     }
                     if (state is AnalysisSuccess) {
@@ -600,6 +607,95 @@ class _ColorRow extends StatelessWidget {
         Text(
           '${percent.toStringAsFixed(1)}%',
           style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+/// Pantalla clara cuando no hay internet: no entrega diagnóstico falso offline,
+/// confirma que la foto quedó guardada y que se analizará al volver la conexión.
+class _QueuedOfflineView extends StatelessWidget {
+  final AnalysisQueuedOffline state;
+  final VoidCallback onDone;
+  final VoidCallback onRetry;
+
+  const _QueuedOfflineView({
+    required this.state,
+    required this.onDone,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240),
+            child: Image.memory(
+              state.imageBytes,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE65100).withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.cloud_off_rounded,
+                    size: 28,
+                    color: Color(0xFFFFB74D),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Análisis pendiente de conexión',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'No se ha generado un diagnóstico porque no hay conexión a internet en este momento.\n\n'
+                  'Tu foto de ${state.plantName} quedó guardada en el historial y, cuando vuelvas a tener conexión, '
+                  'se enviará automáticamente al servidor para realizar el análisis correspondiente.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: onDone,
+          icon: const Icon(Icons.check_rounded),
+          label: const Text('Entendido'),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.camera_alt_outlined),
+          label: const Text('Tomar otra foto'),
         ),
       ],
     );

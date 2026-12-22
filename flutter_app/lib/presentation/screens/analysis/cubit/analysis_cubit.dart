@@ -167,11 +167,24 @@ class AnalysisCubit extends Cubit<AnalysisState> {
       );
 
       if (isClosed) return;
+      if (res.queuedForSync || res.analysis == null) {
+        emit(
+          AnalysisQueuedOffline(
+            imageBytes: current.imageBytes,
+            plantName: plantName,
+            message:
+                'Sin conexión a internet. Tu foto quedó guardada y cuando vuelvas a tener conexión se realizará el análisis correspondiente.',
+            tiltReading: _latestTilt,
+          ),
+        );
+        return;
+      }
+
       emit(
         AnalysisSuccess(
-          analysis: res.analysis,
+          analysis: res.analysis!,
           imageBytes: current.imageBytes,
-          queuedOffline: res.queuedForSync,
+          queuedOffline: false,
           providerLabel: res.providerLabel,
           inferenceMs: res.inferenceMs,
           tiltReading: _latestTilt,

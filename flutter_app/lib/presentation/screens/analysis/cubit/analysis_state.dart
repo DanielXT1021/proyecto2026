@@ -91,6 +91,22 @@ class AnalysisSuccess extends AnalysisState {
   ];
 }
 
+class AnalysisQueuedOffline extends AnalysisState {
+  final Uint8List imageBytes;
+  final String plantName;
+  final String message;
+
+  const AnalysisQueuedOffline({
+    required this.imageBytes,
+    required this.plantName,
+    required this.message,
+    super.tiltReading,
+  });
+
+  @override
+  List<Object?> get props => [...super.props, imageBytes.length, plantName, message];
+}
+
 class AnalysisError extends AnalysisState {
   final String message;
   const AnalysisError(this.message, {super.tiltReading});

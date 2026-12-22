@@ -4,21 +4,19 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/ai/ai_transfer_dtos.dart';
 import '../../core/ai/plant_ai_provider.dart';
-import '../../core/config/app_config.dart';
-import '../../core/config/app_settings_controller.dart';
 import '../../core/network/api_client.dart';
 import '../../core/offline/offline_sync_service.dart';
 import '../models/analysis_model.dart';
 import '../models/plant_model.dart';
 
 class AnalysisSubmissionResult {
-  final PlantAnalysis analysis;
+  final PlantAnalysis? analysis;
   final bool queuedForSync;
   final String providerLabel;
   final int inferenceMs;
 
   const AnalysisSubmissionResult({
-    required this.analysis,
+    this.analysis,
     required this.queuedForSync,
     required this.providerLabel,
     required this.inferenceMs,
@@ -55,34 +53,51 @@ class AnalysisRepository {
       captureTelemetry: captureTelemetry,
     );
 
-    final response = await ModularAIService.instance.executeTransfer(
-      transferDto,
-      isCurrentlyOnline: _sync.isOnline,
-      allowOfflineFallback: true,
-    );
+    // Sin conexión (o planta local aún no sincronizada): NO generar diagnóstico
+    // falso offline; guardar captura en cola para analizarla al volver la red.
+    if (!_sync.isOnline || resolvedPlantId <= 0) {
+      await _sync.enqueueOfflineCaptureAnalysis(
+        plantId: resolvedPlantId,
+        plantName: plantName,
+        species: species,
+        imageBytes: imageBytes,
+        fileName: fileName,
+        telemetry: captureTelemetry,
+      );
+      return const AnalysisSubmissionResult(
+        analysis: null,
+        queuedForSync: true,
+        providerLabel: 'pendiente_conexion',
+        inferenceMs: 0,
+      );
+    }
 
-    final isLocalOnlySetting =
-        AppSettingsController.instance.aiMode == AIProviderMode.localOnly;
-
-    if (response.isOfflineFallback) {
-      if (!isLocalOnlySetting) {
-        _sync.markNetworkFailure();
-        await _sync.enqueueOfflineCaptureAnalysis(
-          plantId: resolvedPlantId,
-          plantName: plantName,
-          species: species,
-          imageBytes: imageBytes,
-          fileName: fileName,
-          preliminaryAnalysis: response.analysis,
-          telemetry: captureTelemetry,
-        );
-      }
-
-      return AnalysisSubmissionResult(
-        analysis: response.analysis,
-        queuedForSync: !isLocalOnlySetting,
-        providerLabel: response.modelIdentifier,
-        inferenceMs: response.inferenceTimeMs,
+    late final AIAnalysisTransferResponseDto response;
+    try {
+      response = await ModularAIService.instance.executeTransfer(
+        transferDto,
+        isCurrentlyOnline: true,
+        allowOfflineFallback: false,
+      );
+    } on ImageValidationException {
+      // Rechazo explícito de archivo o especie desde el servidor: propagar tal cual
+      rethrow;
+    } catch (_) {
+      // Fallo real de red/servidor: guardar foto en cola sin emitir respuesta offline
+      _sync.markNetworkFailure();
+      await _sync.enqueueOfflineCaptureAnalysis(
+        plantId: resolvedPlantId,
+        plantName: plantName,
+        species: species,
+        imageBytes: imageBytes,
+        fileName: fileName,
+        telemetry: captureTelemetry,
+      );
+      return const AnalysisSubmissionResult(
+        analysis: null,
+        queuedForSync: true,
+        providerLabel: 'pendiente_conexion',
+        inferenceMs: 0,
       );
     }
 
