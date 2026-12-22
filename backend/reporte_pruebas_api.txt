@@ -1,6 +1,6 @@
 =================================================================
   PRUEBAS DE INTEGRACION FUNCIONALES - FASTAPI TESTCLIENT
-  Fecha de ejecucion: 2026-12-22 08:00:53
+  Fecha de ejecucion: 2026-12-22 08:02:58
 =================================================================
 [PASS] 1. Modelos IA cargados: estres=15 clases, especies=48 clases (cpu)
 [PASS] 2. Dos ejemplares registrados: Ejemplar A (id=2) y Ejemplar B de control (id=3)
@@ -8,7 +8,7 @@
           Diagnostico: especie=Wheat (94.3%), clase=FM-OM, salud=65.2 (good), estres=20.8%
           Recomendacion de riego: 350 ml | cada 2.0 dias | urgencia=normal
 [PASS] 4. Aislamiento y orden cronologico verificados: Ejemplar A=2 fotos (mas reciente primero), Control B=0 fotos
-[PASS] 5. Recuperacion de fotografias verificada (/uploads/150c4bbee7684dff9b9857abee82bbb6.jpg y /uploads/f9f21f30e11946b0bfe75737064cd5d5.jpg)
+[PASS] 5. Recuperacion de fotografias verificada (/uploads/8b0022e920734f6f9b71b047be5e3cdf.jpg y /uploads/4511c8db18d44ff888e973ec7cf6d781.jpg)
 [PASS] 6a. Archivo no admitido rechazado -> HTTP 400: Formato de archivo no soportado. Usa una imagen JPG, PNG o WEBP.
 [PASS] 6b. Imagen corrupta rechazada -> HTTP 400: La imagen está corrupta o incompleta y no se puede procesar.
 [PASS] 6c. Imagen no-trigo rechazada sin guardar -> HTTP 422: La imagen parece corresponder a otra planta u objeto y no a trigo. Por ahora el análisis solo está calibrado para trigo.
