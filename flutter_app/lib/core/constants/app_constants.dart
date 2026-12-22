@@ -1,46 +1,22 @@
+import '../config/app_config.dart';
+import '../config/app_settings_controller.dart';
+
+/// Fachada de compatibilidad que delega todos los valores al archivo central
+/// estandarizado [AppConfig] y [AppSettingsController].
 class AppConstants {
-  // URL base de la API — cambiar según entorno
-  static const String baseUrl =
-      'https://1a2c-2803-c600-511b-9d48-1ca0-e030-23f2-bfef.ngrok-free.app/api/v1';
-  static const String uploadsUrl =
-      'https://1a2c-2803-c600-511b-9d48-1ca0-e030-23f2-bfef.ngrok-free.app/uploads';
+  AppConstants._();
 
-  static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  static String get baseUrl => AppSettingsController.instance.apiBaseUrl;
+  static String get uploadsUrl => AppSettingsController.instance.uploadsBaseUrl;
 
-  static const Map<String, String> speciesLabels = {
-    'hortaliza': 'Hortaliza',
-    'quinoa': 'Quinoa',
-    'quillay': 'Quillay',
-    'lavanda': 'Lavanda',
-  };
+  static const Duration connectTimeout = AppConfig.connectTimeout;
+  static const Duration receiveTimeout = AppConfig.receiveTimeout;
 
-  static const Map<String, String> speciesEmojis = {
-    'hortaliza': '🥬',
-    'quinoa': '🌾',
-    'quillay': '🌳',
-    'lavanda': '💜',
-  };
-
-  static const Map<String, String> healthStatusLabels = {
-    'excellent': 'Excelente',
-    'good': 'Buena',
-    'moderate': 'Moderada',
-    'stressed': 'Estresada',
-    'critical': 'Crítica',
-  };
-
-  static const Map<String, String> growthStageLabels = {
-    'seedling': 'Plántula',
-    'growing': 'Crecimiento',
-    'mature': 'Madurez',
-    'declining': 'Senescencia',
-  };
-
-  static const Map<String, String> urgencyLabels = {
-    'immediate': 'Inmediato',
-    'soon': 'Pronto',
-    'normal': 'Normal',
-    'skip': 'Omitir',
-  };
+  static const Map<String, String> speciesLabels = AppConfig.speciesLabels;
+  static const Map<String, String> speciesEmojis = AppConfig.speciesEmojis;
+  static const Map<String, String> healthStatusLabels =
+      AppConfig.healthStatusLabels;
+  static const Map<String, String> growthStageLabels =
+      AppConfig.growthStageLabels;
+  static const Map<String, String> urgencyLabels = AppConfig.urgencyLabels;
 }

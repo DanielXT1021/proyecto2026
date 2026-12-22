@@ -10,4 +10,6 @@ opencv-python-headless==4.9.0.80
 scikit-learn==1.4.2
 aiofiles==23.2.1
 python-dotenv==1.0.1
-ultralytics>=8.0.0
+torch>=2.2.0
+torchvision>=0.17.0
+httpx>=0.27.0

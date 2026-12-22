@@ -84,6 +84,7 @@ build/
 
 # Archivos de compilación y símbolos
 *.class
+*.apk
 app.*.symbols
 app.*.map.json
 

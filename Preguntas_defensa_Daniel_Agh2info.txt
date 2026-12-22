@@ -1,0 +1,100 @@
+# Defensa de Agh2info
+## 15 preguntas para Daniel
+
+Guion de ensayo basado en el informe, las diapositivas y la lectura del código del proyecto. Los ejemplos de las capturas son compatibles con las reglas del sistema. No se reprodujeron las ejecuciones originales. Las indicaciones entre corchetes son para preparar la defensa.
+
+1. ¿Qué diferencia a Agh2info de las aplicaciones existentes?
+
+Nuestro aporte es reunir, para el encargado de un vivero, la captura guiada, el análisis visual y el seguimiento de cada ejemplar. Al consultar una planta se pueden revisar sus fotografías y resultados anteriores. Además, en trigo evaluamos un modelo que estima la etapa de desarrollo y la condición hídrica a partir de una imagen. Otras aplicaciones comparten varias funciones. Lo que defendemos es cómo las integramos y evaluamos en este prototipo.
+
+[Si preguntan por la comparación, explica que seleccionaron ejemplos de identificación, seguimiento y riego. Una función no documentada no equivale a una función inexistente.]
+
+2. ¿Cómo comprobaron que los viveros presentan esta problemática?
+
+Partimos de antecedentes técnicos sobre manejo de riego, seguimiento agrícola y evaluación visual del trigo. Por ejemplo, el manual del INFOR aborda cómo decidir cuándo y cuánto regar en viveros forestales. Moretto y colaboradores estudian la organización de observaciones agrícolas. En nuestro informe no presentamos una encuesta representativa de viveros chilenos. Por eso delimitamos el problema a situaciones en que los registros están dispersos y cuesta comparar la evolución de una planta.
+
+[Para medir la magnitud local, propondría entrevistar a encargados y observar cómo recuperan las fotografías y decisiones de riego de un ejemplar.]
+
+3. ¿Por qué eligieron una arquitectura cliente-servidor?
+
+Nos permitió separar la captura y consulta de datos del procesamiento de las imágenes. El teléfono envía la fotografía y el identificador de la planta. El servidor ejecuta los modelos y almacena el resultado. Así podemos actualizar los modelos de forma centralizada. El costo es que el análisis completo depende de la conexión al servidor y hay que considerar el tiempo de transferencia.
+
+4. ¿Por qué utilizaron Flutter y FastAPI?
+
+Flutter nos permitió compartir gran parte del código entre la aplicación móvil y la web. Elegimos FastAPI porque nos permite exponer los servicios de registro, análisis e historial en Python, el mismo entorno en que trabajamos con PyTorch y OpenCV. Esto facilitó integrar los modelos y probar la API por separado con TestClient.
+
+5. ¿Qué sucede si el usuario no tiene conexión a Internet?
+
+Lo primero es distinguir Internet del acceso al servidor. Si el servidor está disponible en la red local, el teléfono puede comunicarse con él sin salir a Internet. Si no logra conectarse, el código de la aplicación contempla guardar operaciones pendientes, hacer una evaluación local preliminar y solicitar el análisis del servidor al recuperar la conexión. Ese resultado local utiliza reglas y no equivale a la inferencia de los modelos MobileNetV3.
+
+[El informe no demuestra el recorrido completo sin conexión. Si no lo probaron en el dispositivo, di que está previsto en el código y pendiente de verificación integral.]
+
+6. ¿Dónde se almacenan las fotografías y los registros?
+
+En la configuración que revisamos, el servidor guarda las fotografías como archivos en la carpeta uploads. La API usa SQLite, en el archivo vivero_ia.db, para mantener los registros y sus relaciones. Así podemos consultar el historial por planta y recuperar el archivo de cada observación. La aplicación también contempla almacenamiento local para operaciones pendientes.
+
+7. ¿Qué función cumple farmOS dentro de la arquitectura?
+
+farmOS es una integración adicional para registrar observaciones en un sistema de gestión agrícola. El servidor puede enviar información y fotografías cuando la integración está configurada y autenticada. Docker Compose define una base PostgreSQL para farmOS, separada de la base SQLite de la API. Las pruebas del historial de Agh2info por sí solas no demuestran que la sincronización con farmOS haya funcionado.
+
+8. ¿Qué aporta OpenCV si ya utilizan inteligencia artificial?
+
+Los modelos aprenden patrones de imágenes etiquetadas. Con OpenCV calculamos también indicadores explícitos de color. Convertimos la imagen al espacio HSV y estimamos la proporción de píxeles verdes, amarillos y pardos. El servidor combina esa información con la salida del especialista. La iluminación y el fondo pueden alterar las proporciones, así que el color por sí solo no permite determinar la causa del deterioro.
+
+[Si piden el detalle, cuando se dispone del especialista el código pondera el indicador de estrés con 85 % del modelo y 15 % del análisis de color. El puntaje de salud usa 70 % y 30 %. Son pesos de diseño. No afirmes que son óptimos sin una comparación experimental.]
+
+9. ¿Cómo funciona la captura guiada?
+
+La aplicación orienta al usuario antes de enviar la fotografía. Por ejemplo, si inclina demasiado el teléfono, aparece una indicación para corregir su posición. La interfaz también muestra información sobre encuadre, enfoque e iluminación. Buscamos reducir diferencias entre fotografías tomadas en fechas distintas. Para cuantificar la mejora tendríamos que comparar capturas con y sin guía bajo las mismas condiciones.
+
+10. ¿Cómo calcularon los 315 mL de agua?
+
+El módulo utiliza reglas predefinidas. Para trigo configuramos una base de 350 mL. Cuando el indicador de estrés es igual o inferior a 0,35 y el puntaje de salud supera 80, aplicamos un factor de 0,90. Al multiplicar 350 por 0,90 obtenemos 315 mL. La prueba comprobó que se genera y guarda esa orientación. Determinar si esa dosis es adecuada requiere validación agronómica.
+
+[Si preguntan por qué 350 mL, es un parámetro del prototipo. El código muestra el valor, pero no demuestra su origen experimental. Para calibrarlo habría que considerar, entre otras variables, el volumen de la maceta, el sustrato, la humedad disponible y la respuesta posterior al riego.]
+
+11. ¿Por qué aparecen diferentes volúmenes de riego en las capturas?
+
+Las capturas y el informe muestran ejemplos distintos. Con la misma base para trigo, el sistema puede reducir el volumen un 10 %, mantenerlo o aumentarlo según los indicadores del análisis. Así se obtienen 315, 350 y 420 mL. El intervalo se calcula por separado. En estado moderado, el intervalo base de dos días se multiplica por 0,85 y resulta en 1,7 días.
+
+[Reglas de volumen del servidor para trigo, en orden de prioridad]
+Estrés superior a 0,60 → 350 × 1,40 = 490 mL.
+Estrés superior a 0,35 y hasta 0,60 → 350 × 1,20 = 420 mL.
+Estrés igual o inferior a 0,35 y salud superior a 80 → 350 × 0,90 = 315 mL.
+Estrés igual o inferior a 0,35 y salud igual o inferior a 80 → 350 × 1,00 = 350 mL.
+
+[El informe muestra 315 mL, la diapositiva 7 muestra 350 mL y la 9 muestra 420 mL. Para atribuir un valor a una ejecución específica, revisa los indicadores de ese registro. Si no están disponibles, presenta la fórmula como explicación de valores posibles.]
+
+12. ¿Qué diferencia existe entre probar la API y probar la aplicación completa?
+
+Con FastAPI TestClient enviamos solicitudes directamente al servidor. Verificamos el registro, el envío de imágenes, el historial y el manejo de errores. Una prueba completa empieza en un teléfono real y comprueba también los permisos, la cámara, la conexión, el envío y la visualización de resultados. El informe documenta la verificación de la API. Las capturas ilustran la interfaz y queda pendiente documentar el recorrido completo en el teléfono.
+
+13. ¿Cómo garantizan que los resultados correspondan al ejemplar correcto?
+
+Cada planta tiene un identificador único. Al enviar la fotografía, la API comprueba que ese identificador exista y guarda la imagen vinculada a él. Para comprobarlo registramos dos ejemplares y enviamos dos veces la misma foto al primero. Su historial devolvió dos registros y el del segundo quedó vacío. Esto comprueba la asociación en el sistema, pero no evita que el usuario seleccione por error otra planta al fotografiarla.
+
+14. ¿Qué ocurre cuando el modelo identifica incorrectamente una planta?
+
+En una prueba, el ejemplar registrado era trigo y el identificador propuso otra especie con un 35,12 % de confianza. El especialista también procesó la imagen y el módulo generó una orientación usando la especie registrada. Eso reveló una limitación. En la demostración ya se usa un filtro para activar al especialista solo cuando se identifica trigo con suficiente confianza. Falta integrar y evaluar ese filtro en la API. Ante una discrepancia proponemos pedir confirmación o una nueva captura antes de emitir una estimación específica del trigo.
+
+[El 35,12 % es la confianza de una predicción, no el umbral ni la exactitud global del modelo.]
+
+15. ¿Cuál fue específicamente tu aporte al desarrollo del proyecto?
+
+[Completa esta respuesta según el reparto real. Presentar la primera parte no acredita por sí solo la autoría de los módulos.]
+
+Mi responsabilidad principal fue [componente que desarrollaste]. En concreto, me encargué de [dos tareas propias]. Una decisión que tomé fue [decisión y motivo]. Para comprobar el resultado utilicé [prueba o evidencia]. Junto con Abraham trabajamos en [tarea compartida].
+
+[Ejemplo solo si coincide con tu participación]
+Me concentré en conectar la aplicación con los servicios del servidor para que cada fotografía quedara vinculada a su ejemplar. Trabajé en el envío de la imagen y en la consulta del historial. Para verificar esa asociación usamos dos plantas y comprobamos que los registros de una no aparecieran en la otra.
+
+Referencias de apoyo para el ensayo
+
+Informe.pdf, páginas 18, 23–27, 28–38 y 40–49.
+Diapositivas 6 a 9 de Agh2info – Defensa de título (2).pdf.
+backend/app/services/recommendation_engine.py — parámetros, volumen y frecuencia.
+backend/app/services/ml_analyzer.py — combinación de indicadores visuales.
+backend/app/api/endpoints/analysis.py — registro, historial y recomendaciones.
+backend/app/services/mobilenet_classifier.py — ejecución de los modelos.
+backend/app/core/config.py y docker-compose.yml — almacenamiento y servicios.
+flutter_app/lib/core/ai/plant_ai_provider.dart y flutter_app/lib/core/offline/offline_sync_service.dart — análisis preliminar y sincronización.

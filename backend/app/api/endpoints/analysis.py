@@ -1,4 +1,6 @@
+import json
 import os
+from typing import Optional
 import aiofiles
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from sqlalchemy.orm import Session
@@ -6,10 +8,23 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.models import Plant, PlantImage, AnalysisResult, WateringRecommendation
-from app.schemas.schemas import AnalysisResultOut, AnalysisResponse
-from app.services.image_processor import save_upload
-from app.services.ml_analyzer import analyze_plant_image
+from app.schemas.schemas import (
+    AnalysisResultOut,
+    AnalysisResponse,
+    SpeciesCandidateOut,
+    SpeciesIdentificationOut,
+)
+from app.services.image_processor import (
+    save_validated_bytes,
+    validate_image_bytes,
+)
+from app.services.ml_analyzer import (
+    ImageContentRejectedError,
+    analyze_plant_image,
+)
+from app.services.mobilenet_classifier import mobilenet_classifier
 from app.services.recommendation_engine import generate_recommendation
+from app.services.farmos_client import farmos_service
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
 
@@ -19,26 +34,43 @@ async def analyze_image(
     file: UploadFile = File(...),
     plant_id: int = Form(...),
     source: str = Form("mobile"),
+    camera_telemetry: Optional[str] = Form(None),
+    transfer_metadata: Optional[str] = Form(None),
     db: Session = Depends(get_db),
 ):
     plant = db.query(Plant).filter(Plant.id == plant_id).first()
     if not plant:
         raise HTTPException(status_code=404, detail="Planta no encontrada")
 
-    filename, image_bytes = await save_upload(file)
+    image_bytes = await file.read()
+    validated = validate_image_bytes(
+        image_bytes,
+        filename=file.filename,
+        content_type=file.content_type,
+    )
+
+    # Analizar y validar contenido/especie ANTES de guardar en disco o BD
+    try:
+        result = analyze_plant_image(image_bytes, species=plant.species.value)
+    except ImageContentRejectedError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    filename = await save_validated_bytes(image_bytes, validated)
 
     plant_image = PlantImage(plant_id=plant_id, image_filename=filename, source=source)
     db.add(plant_image)
     db.flush()
 
-    result = analyze_plant_image(image_bytes, species=plant.species.value)
-
-    # Guardar imagen con overlay de segmentación YOLO-seg si existe
-    if result.annotated_image_bytes and settings.SAVE_SEGMENTATION_OVERLAY:
+    # Integrar telemetría de inclinación del módulo de Cámara Inteligente si fue enviada en el DTO
+    if camera_telemetry:
         try:
-            seg_path = os.path.join(settings.UPLOADS_DIR, f"seg_{filename}")
-            async with aiofiles.open(seg_path, "wb") as f:
-                await f.write(result.annotated_image_bytes)
+            telemetry = json.loads(camera_telemetry)
+            pitch = telemetry.get("pitch_degrees")
+            quality = telemetry.get("quality_score")
+            if pitch is not None and quality is not None:
+                result.notes.append(
+                    f"📐 Telemetría óptica registrada: inclinación {pitch:.0f}° · calidad de captura {quality:.0f}%."
+                )
         except Exception:
             pass
 
@@ -53,6 +85,11 @@ async def analyze_image(
         estimated_leaf_count=result.estimated_leaf_count,
         hydric_stress_probability=result.hydric_stress_probability,
         vigor_index=result.vigor_index,
+        detected_species=result.detected_species,
+        species_confidence=result.species_confidence,
+        stress_class=result.stress_class,
+        stress_level=result.stress_level,
+        stress_confidence=result.stress_confidence,
         notes=result.notes,
     )
     db.add(analysis_row)
@@ -72,16 +109,70 @@ async def analyze_image(
     db.commit()
     db.refresh(analysis_row)
 
+    # Subir foto y registrar observación en FarmOS si hay sesión OAuth2 activa
+    farmos_service.create_observation_log(
+        db=db,
+        plant=plant,
+        plant_image=plant_image,
+        analysis=analysis_row,
+        image_bytes=image_bytes,
+        water_ml=rec.water_amount_ml,
+        freq_days=rec.frequency_days,
+    )
+    db.refresh(analysis_row)
+
     return AnalysisResponse(
         plant_id=plant_id,
         image_id=plant_image.id,
+        model_version=result.model_version,
         analysis=AnalysisResultOut.model_validate(analysis_row),
     )
 
 
+@router.post("/identify-species", response_model=SpeciesIdentificationOut)
+async def identify_species(file: UploadFile = File(...)):
+    """
+    Identifica la especie vegetal (48 clases) y estima el nivel de estrés hídrico
+    (15 clases MobileNetV3-Small) directamente desde una imagen, sin requerir plant_id.
+    """
+    image_bytes = await file.read()
+    validate_image_bytes(
+        image_bytes,
+        filename=file.filename,
+        content_type=file.content_type,
+    )
+
+    mn_res = mobilenet_classifier.predict_all(image_bytes, top_k_species=3)
+    return SpeciesIdentificationOut(
+        detected_species=mn_res.species.species_name if mn_res.species else None,
+        species_confidence=mn_res.species.confidence if mn_res.species else None,
+        is_wheat=mn_res.species.is_wheat if mn_res.species else False,
+        top_species=[
+            SpeciesCandidateOut(species=c["species"], confidence=c["confidence"])
+            for c in (mn_res.species.top_predictions if mn_res.species else [])
+        ],
+        stress_class=mn_res.stress.predicted_class if mn_res.stress else None,
+        stress_level=mn_res.stress.stress_level if mn_res.stress else None,
+        stress_label=mn_res.stress.stress_label if mn_res.stress else None,
+        stress_confidence=mn_res.stress.confidence if mn_res.stress else None,
+        hydric_stress_probability=(
+            mn_res.stress.hydric_stress_probability if mn_res.stress else None
+        ),
+        device=mn_res.device,
+        inference_ms=mn_res.total_inference_ms,
+    )
+
+
+@router.get("/models/status")
+def get_models_status():
+    """Devuelve el estado de carga de los modelos MobileNetV3-Small (uso interno/desarrollador)."""
+    return {
+        "mobilenetv3": mobilenet_classifier.get_status(),
+    }
+
+
 @router.get("/plant/{plant_id}", response_model=list[AnalysisResultOut])
 def get_plant_history(plant_id: int, limit: int = 20, db: Session = Depends(get_db)):
-    """Retorna el historial cronológico de análisis de una planta."""
     plant = db.query(Plant).filter(Plant.id == plant_id).first()
     if not plant:
         raise HTTPException(status_code=404, detail="Planta no encontrada")

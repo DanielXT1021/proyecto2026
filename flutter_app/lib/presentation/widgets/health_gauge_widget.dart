@@ -17,40 +17,53 @@ class HealthGaugeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppTheme.healthColor(status);
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CircularProgressIndicator(
-            value: score / 100,
-            strokeWidth: 10,
-            backgroundColor: color.withOpacity(0.15),
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-            strokeCap: StrokeCap.round,
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                score.toStringAsFixed(0),
-                style: TextStyle(
-                  fontSize: size * 0.28,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+    final clamped = score.clamp(0.0, 100.0);
+
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.0, end: clamped),
+        duration: const Duration(milliseconds: 780),
+        curve: Curves.easeOutCubic,
+        builder: (context, animatedScore, _) {
+          return SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: (animatedScore / 100).clamp(0.0, 1.0),
+                    strokeWidth: size * 0.095,
+                    backgroundColor: color.withValues(alpha: 0.15),
+                    valueColor: AlwaysStoppedAnimation<Color>(color),
+                    strokeCap: StrokeCap.round,
+                  ),
                 ),
-              ),
-              Text(
-                '%',
-                style: TextStyle(
-                  fontSize: size * 0.13,
-                  color: color.withOpacity(0.7),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      animatedScore.toStringAsFixed(0),
+                      style: TextStyle(
+                        fontSize: size * 0.27,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                    ),
+                    Text(
+                      '%',
+                      style: TextStyle(
+                        fontSize: size * 0.13,
+                        color: color.withValues(alpha: 0.72),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -1,9 +1,40 @@
-version: "3.9"
-
 services:
+  # 1. Base de datos PostgreSQL dedicada para FarmOS
+  farmos-db:
+    image: postgres:16-alpine
+    container_name: agrovision-farmos-db
+    environment:
+      - POSTGRES_DB=farmos
+      - POSTGRES_USER=farmos
+      - POSTGRES_PASSWORD=farmos_secret_pass
+    volumes:
+      - farmos_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U farmos -d farmos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # 2. Instancia oficial de FarmOS (BD de plantas, logs y almacenamiento de fotos)
+  farmos:
+    image: farmos/farmos:3.x
+    container_name: agrovision-farmos
+    depends_on:
+      farmos-db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - farmos_sites_data:/opt/drupal/web/sites
+    restart: unless-stopped
+
+  # 3. Backend AgroVision (FastAPI + MobileNetV3-Small + YOLO-seg + OAuth2 hacia FarmOS)
   backend:
     build: ./backend
-    container_name: vivero_ia_api
+    container_name: agrovision-backend
+    depends_on:
+      - farmos
     ports:
       - "8000:8000"
     volumes:
@@ -12,7 +43,14 @@ services:
     environment:
       - DATABASE_URL=sqlite:///./vivero_ia.db
       - UPLOADS_DIR=uploads
+      - FARMOS_URL=http://farmos
+      - FARMOS_CLIENT_ID=farm
+      - FARMOS_USERNAME=admin
+      - FARMOS_PASSWORD=admin
+      - FARMOS_SCOPE=farm_manager
     restart: unless-stopped
 
 volumes:
+  farmos_db_data:
+  farmos_sites_data:
   uploads_data:

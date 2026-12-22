@@ -1,13 +1,14 @@
 {
-    "name": "vivero_ia",
-    "short_name": "vivero_ia",
+    "name": "Agh2info — Monitoreo Inteligente de Vivero",
+    "short_name": "Agh2info",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E1511",
+    "theme_color": "#1B6B3A",
+    "description": "Plataforma móvil y PWA con cámara inteligente asistida por inclinación, recomendaciones de riego y operación offline resiliente.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "categories": ["agriculture", "productivity", "utilities"],
     "icons": [
         {
             "src": "icons/Icon-192.png",

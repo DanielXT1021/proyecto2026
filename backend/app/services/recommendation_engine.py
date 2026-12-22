@@ -6,6 +6,18 @@ from app.services.ml_analyzer import PlantAnalysisResult, HealthStatus
 
 # Parámetros hídricos y de cuidado por especie
 _SPECIES_CONFIG: dict[str, dict] = {
+    "trigo": {
+        "display_name": "Trigo",
+        "base_water_ml": 350,
+        "base_frequency_days": 2.0,
+        "drought_tolerance": 0.45,
+        "care_tips": [
+            "Mantener humedad constante en el sustrato durante macollaje y espigado.",
+            "Regar preferentemente temprano en la mañana para minimizar evaporación.",
+            "Evitar encharcamiento prolongado para proteger el sistema radicular.",
+            "Ante signos de estrés hídrico (enrollamiento foliar o amarillamiento), adelantar el riego.",
+        ],
+    },
     "hortaliza": {
         "display_name": "Hortaliza",
         "base_water_ml": 450,
@@ -75,7 +87,7 @@ def generate_recommendation(
     Genera recomendaciones de riego estimadas basadas en el análisis visual
     de la planta y los parámetros específicos de la especie.
     """
-    cfg = _SPECIES_CONFIG.get(species, _SPECIES_CONFIG["hortaliza"])
+    cfg = _SPECIES_CONFIG.get(species, _SPECIES_CONFIG["trigo"])
     stress = analysis.hydric_stress_probability
     score = analysis.health_score
 
@@ -133,7 +145,7 @@ def _build_action_list(
     freq_days: float,
 ) -> list[str]:
     actions: list[str] = []
-    cfg = _SPECIES_CONFIG.get(species, _SPECIES_CONFIG["hortaliza"])
+    cfg = _SPECIES_CONFIG.get(species, _SPECIES_CONFIG["trigo"])
     name = cfg["display_name"]
 
     if urgency == "immediate":

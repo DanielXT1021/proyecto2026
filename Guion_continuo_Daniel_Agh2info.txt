@@ -1,0 +1,115 @@
+Muy buenos días, estimados integrantes de la comisión evaluadora.
+
+Mi nombre es Daniel Báez y, junto con mi compañero Abraham Zapata, presentamos nuestro proyecto de título denominado «Sistema de monitoreo y análisis de plantas en viveros mediante Deep Learning», desarrollado bajo la supervisión de nuestro profesor guía, el doctor Mario Bruno Meléndez, para optar al título de Ingeniero Civil en Informática de la Universidad de Playa Ancha.
+
+Para comprender el origen de nuestro proyecto, es importante conocer algunos de los desafíos que enfrenta actualmente el sector agrícola en Chile.
+
+Durante los últimos años, la disminución de las precipitaciones y los períodos prolongados de sequía en distintas regiones del país han generado una creciente preocupación por la disponibilidad de agua y la necesidad de utilizar este recurso de manera más eficiente.
+
+Esta problemática puede afectar directamente al desarrollo de los cultivos. Cuando una planta no dispone de suficiente agua para satisfacer sus necesidades fisiológicas, puede experimentar una condición conocida como estrés hídrico.
+
+Esta condición puede manifestarse mediante cambios visibles, como la curvatura de las hojas, la pérdida de turgencia y el marchitamiento, dependiendo de la especie y de su etapa de desarrollo.
+
+Paralelamente, la transformación digital ha permitido incorporar nuevas tecnologías al sector agrícola, entre ellas la inteligencia artificial, el procesamiento de imágenes y la visión por computadora.
+
+Estas tecnologías permiten analizar fotografías e identificar patrones visuales que pueden contribuir al seguimiento del estado de las plantas y apoyar las decisiones relacionadas con el riego.
+
+Sin embargo, ¿qué dificultades existen actualmente para realizar este seguimiento en los viveros?
+
+Para comprender de mejor manera esta problemática, nos planteamos las siguientes preguntas.
+
+¿Cómo se realiza actualmente el seguimiento de las plantas en los viveros?
+
+Actualmente existen diferentes métodos para realizar este seguimiento. Uno de ellos consiste en la observación visual, donde el encargado evalúa el crecimiento, la coloración de las hojas y posibles signos de deterioro, apoyándose en su experiencia y conocimiento.
+
+También existen soluciones tecnológicas que incorporan sensores de humedad del sustrato, estaciones meteorológicas y sistemas de riego automatizado. Sin embargo, su implementación puede requerir inversiones en equipamiento, infraestructura y mantenimiento, representando una barrera de acceso para algunos viveros.
+
+Esto nos lleva a nuestra segunda pregunta.
+
+¿Qué dificultades presenta el seguimiento visual de las plantas?
+
+Una de las principales dificultades es que los signos asociados al estrés hídrico pueden manifestarse de manera diferente dependiendo de la especie y su etapa de desarrollo. Además, cuando se trabaja con numerosos ejemplares, resulta complejo mantener un seguimiento individual.
+
+¿Qué consecuencias tiene la falta de un registro histórico organizado?
+
+Imaginemos que un encargado identifica una planta con signos de marchitamiento. Si no dispone de registros anteriores, difícilmente podrá determinar cuándo comenzó este deterioro, cómo ha evolucionado o si la planta ha mejorado después de un riego.
+
+Frente a estas dificultades, surge la necesidad de incorporar herramientas tecnológicas que faciliten el seguimiento sistemático de las plantas.
+
+A partir de esta problemática, nuestro proyecto se justifica desde cuatro perspectivas principales.
+
+En primer lugar, desde la accesibilidad tecnológica, proponemos aprovechar una herramienta que gran parte de las personas utiliza diariamente, como es el teléfono móvil, permitiendo realizar análisis mediante fotografías sin requerir sensores adicionales para su captura.
+
+Desde la relevancia ambiental, considerando el contexto hídrico de nuestro país, buscamos contribuir a una toma de decisiones más informada sobre el riego y favorecer un uso responsable del agua.
+
+En cuanto a su utilidad práctica, buscamos facilitar el seguimiento individual de las plantas mediante el almacenamiento de fotografías y resultados, permitiendo comparar su evolución a lo largo del tiempo.
+
+Finalmente, desde nuestra formación como ingenieros civiles en informática, el aporte tecnológico consiste en integrar técnicas de inteligencia artificial, visión por computadora y desarrollo de aplicaciones para abordar una problemática del sector agrícola.
+
+A partir de estas necesidades, establecimos los siguientes objetivos.
+
+Establecimos como objetivo general desarrollar un sistema de monitoreo visual de plantas mediante técnicas de aprendizaje profundo y procesamiento de imágenes, que permita identificar especies vegetales, registrar sus observaciones y estimar la etapa fenológica y la condición hídrica del trigo como caso experimental, para apoyar las decisiones de riego.
+
+Para alcanzar este objetivo, definimos tres objetivos específicos.
+
+En primer lugar, diseñar e implementar una arquitectura cliente-servidor que permita capturar, procesar y almacenar fotografías mediante una API REST, manteniendo un historial individual por ejemplar.
+
+En segundo lugar, entrenar y evaluar dos modelos de inteligencia artificial basados en MobileNetV3-Small. El primero destinado a identificar 48 categorías vegetales y el segundo a clasificar 15 combinaciones de etapa fenológica y condición hídrica del trigo.
+
+Finalmente, desarrollar una interfaz móvil y un módulo de asistencia que permitan consultar los análisis y proporcionar recomendaciones estimadas de volumen, frecuencia y urgencia de riego.
+
+Para fundamentar el desarrollo de nuestra propuesta, realizamos una revisión de diferentes aplicaciones relacionadas con el monitoreo y cuidado de las plantas, considerando cinco funcionalidades relevantes para nuestro proyecto.
+
+En primer lugar, encontramos Pl@ntNet, una aplicación que permite identificar especies vegetales mediante el análisis de fotografías de sus hojas, flores o frutos.
+
+Por otra parte, encontramos DigiAgriApp, una herramienta orientada a la gestión agrícola que permite registrar y centralizar información de los cultivos, facilitando el seguimiento individual de los ejemplares.
+
+Asimismo, encontramos WaterMe, una aplicación enfocada en la asistencia de riego que permite establecer frecuencias y generar recordatorios personalizados para cada planta.
+
+Como podemos observar en la tabla, cada una de estas aplicaciones aborda diferentes necesidades relacionadas con el cuidado vegetal.
+
+A partir de este análisis, identificamos la oportunidad de integrar estas funcionalidades dentro de una misma herramienta, incorporando además una captura fotográfica guiada que facilite la obtención de imágenes bajo condiciones más homogéneas para su posterior análisis mediante inteligencia artificial.
+
+Es así como surge nuestra propuesta de solución, denominada Agh2info.
+
+Agh2info es una aplicación móvil y web que desarrollamos con el propósito de facilitar el monitoreo y seguimiento individual de las plantas.
+
+Como podemos observar, desde su interfaz principal, el usuario puede visualizar el estado general de su vivero, gestionar sus zonas y registrar nuevos ejemplares, asignándoles un nombre, una especie y una ubicación.
+
+Una vez registrada la planta, el usuario puede realizar una captura fotográfica mediante una cámara guiada que proporciona indicaciones sobre la inclinación del dispositivo, el encuadre y las condiciones de iluminación.
+
+Posteriormente, la fotografía es procesada mediante modelos de inteligencia artificial que permiten identificar especies vegetales y, en el caso particular del trigo, estimar su etapa fenológica y condición hídrica.
+
+Finalmente, la aplicación proporciona una orientación sobre el riego y almacena cada observación en el historial del ejemplar.
+
+Ahora bien, ¿cómo logramos integrar todas estas funcionalidades dentro de una misma aplicación?
+
+Para integrar estas funcionalidades, desarrollamos Agh2info bajo una arquitectura cliente-servidor, lo que nos permite separar la interfaz de usuario del procesamiento de las imágenes.
+
+Por el lado del cliente, utilizamos Flutter para desarrollar una aplicación multiplataforma que permite registrar las plantas, realizar capturas fotográficas y consultar los resultados.
+
+Una vez capturada la fotografía, esta se envía al servidor junto con el identificador de la planta mediante una API REST desarrollada en Python con FastAPI, encargada de recibir y gestionar las solicitudes.
+
+Posteriormente, el servidor ejecuta los modelos de inteligencia artificial mediante PyTorch y utiliza la biblioteca OpenCV para obtener información complementaria sobre la coloración de la planta.
+
+A partir de estos resultados y de los parámetros de la especie registrada, el módulo de asistencia genera las recomendaciones de riego.
+
+Finalmente, tanto la fotografía como sus resultados se almacenan y se vinculan al ejemplar correspondiente, permitiendo consultar posteriormente su historial.
+
+Para gestionar los servicios del servidor utilizamos Docker Compose, facilitando su configuración y despliegue.
+
+Una vez implementada esta arquitectura, realizamos distintas pruebas de integración para verificar el funcionamiento de sus componentes.
+
+Para ello, utilizamos FastAPI TestClient, una herramienta que nos permitió simular las solicitudes realizadas al servidor y comprobar sus respuestas en un entorno de pruebas.
+
+Durante este proceso, registramos dos ejemplares y enviamos dos veces una misma fotografía a uno de ellos, dejando el segundo como ejemplar de control.
+
+Como resultado, comprobamos que el sistema almacenaba ambas observaciones de manera independiente, manteniendo su orden cronológico y evitando que los registros se asociaran a una planta incorrecta.
+
+Asimismo, verificamos la recuperación de las fotografías almacenadas y el manejo de errores ante archivos no admitidos o identificadores inexistentes.
+
+En cuanto al módulo de asistencia de riego, durante una de las pruebas obtuvimos una recomendación de 315 mililitros de agua, con una frecuencia de dos días y un nivel de urgencia normal.
+
+Estas recomendaciones se generan mediante reglas predefinidas y tienen un carácter orientativo, por lo que su efectividad agronómica requiere una validación posterior.
+
+Hasta este momento hemos presentado el desarrollo y funcionamiento general de Agh2info. A continuación, mi compañero Abraham profundizará en los modelos de inteligencia artificial utilizados para el análisis de las imágenes, su entrenamiento y los resultados experimentales obtenidos.
