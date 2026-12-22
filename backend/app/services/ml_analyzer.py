@@ -41,9 +41,6 @@ class PlantAnalysisResult:
     hydric_stress_probability: float
     vigor_index: float
     notes: list[str] = field(default_factory=list)
-    annotated_image_bytes: Optional[bytes] = None
-    segmentation_used: bool = False
-    instances_count: int = 0
     detected_species: Optional[str] = None
     species_confidence: Optional[float] = None
     stress_class: Optional[str] = None
@@ -246,9 +243,6 @@ def analyze_plant_image(image_bytes: bytes, species: str = "trigo") -> PlantAnal
         hydric_stress_probability=round(hydric_stress, 3),
         vigor_index=round(vigor_index, 1),
         notes=notes,
-        annotated_image_bytes=None,
-        segmentation_used=False,
-        instances_count=0,
         detected_species=detected_species,
         species_confidence=species_confidence,
         stress_class=stress_class,

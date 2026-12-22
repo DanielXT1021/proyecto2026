@@ -33,7 +33,7 @@ abstract class PlantAIProvider {
   );
 }
 
-/// 1. Proveedor oficial contra el backend FastAPI + YOLO-seg actual.
+/// 1. Proveedor oficial contra el backend FastAPI + MobileNetV3-Small actual.
 class RemoteBackendAIProvider implements PlantAIProvider {
   final Dio _dio;
   RemoteBackendAIProvider([Dio? dio]) : _dio = dio ?? ApiClient().dio;

@@ -11,7 +11,7 @@ from app.models.models import Plant, Species
 client = TestClient(app)
 
 def test_api():
-    print("=== Probando Endpoint FastAPI con MobileNetV3-Small + YOLO-seg ===")
+    print("=== Probando Endpoint FastAPI con MobileNetV3-Small ===")
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 

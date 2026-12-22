@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     APP_NAME: str = "Agh2info API"
     APP_VERSION: str = "2.0.0"
-    DATABASE_URL: str = "sqlite:///./vivero_ia.db"
+    DATABASE_URL: str = "sqlite:///./agh2.db"
     UPLOADS_DIR: str = "uploads"
     MAX_IMAGE_SIZE_MB: int = 10
     API_HOST: str = "0.0.0.0"

@@ -10,7 +10,7 @@ import '../config/app_config.dart';
 /// CONTRATOS DE TRANSFERENCIA DE DATOS (DTOs) PARA EL MOTOR DE IA MODULAR
 /// ============================================================================
 /// Diseñados para desacoplar completamente la interfaz móvil/PWA de cualquier
-/// motor de inferencia (FastAPI actual, microservicio PyTorch/YOLO propio,
+/// motor de inferencia (FastAPI actual, microservicio PyTorch/MobileNetV3,
 /// TensorFlow Serving, ONNX Runtime o inferencia local en el borde).
 
 class AIAnalysisTransferRequestDto {

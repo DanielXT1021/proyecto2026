@@ -211,7 +211,7 @@ class PlantAnalysis {
     this.stressLevel,
     this.stressConfidence,
     this.farmosLogId,
-    this.modelSource = 'mobilenetv3-small+yolov8n-seg',
+    this.modelSource = 'mobilenetv3-small',
     this.isPendingSync = false,
     this.captureAssessment,
     this.plantId,
@@ -322,7 +322,7 @@ class PlantAnalysis {
     stressLevel: json['stress_level'] as String?,
     stressConfidence: (json['stress_confidence'] as num?)?.toDouble(),
     farmosLogId: json['farmos_log_id'] as String?,
-    modelSource: json['model_source'] as String? ?? 'mobilenetv3-small+yolov8n-seg',
+    modelSource: json['model_source'] as String? ?? 'mobilenetv3-small',
     isPendingSync: json['is_pending_sync'] as bool? ?? false,
     captureAssessment: json['capture_assessment'] != null
         ? CameraCaptureAssessment.fromJson(

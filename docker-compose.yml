@@ -29,7 +29,7 @@ services:
       - farmos_sites_data:/opt/drupal/web/sites
     restart: unless-stopped
 
-  # 3. Backend AgroVision (FastAPI + MobileNetV3-Small + YOLO-seg + OAuth2 hacia FarmOS)
+  # 3. Backend Agh2info (FastAPI + MobileNetV3-Small + OAuth2 hacia FarmOS)
   backend:
     build: ./backend
     container_name: agrovision-backend
@@ -41,7 +41,7 @@ services:
       - ./backend:/app
       - uploads_data:/app/uploads
     environment:
-      - DATABASE_URL=sqlite:///./vivero_ia.db
+      - DATABASE_URL=sqlite:///./agh2.db
       - UPLOADS_DIR=uploads
       - FARMOS_URL=http://farmos
       - FARMOS_CLIENT_ID=farm
