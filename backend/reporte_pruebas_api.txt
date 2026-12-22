@@ -1,0 +1,25 @@
+=================================================================
+  PRUEBAS DE INTEGRACION FUNCIONALES - FASTAPI TESTCLIENT
+  Fecha de ejecucion: 2026-12-22 08:00:53
+=================================================================
+[PASS] 1. Modelos IA cargados: estres=15 clases, especies=48 clases (cpu)
+[PASS] 2. Dos ejemplares registrados: Ejemplar A (id=2) y Ejemplar B de control (id=3)
+[PASS] 3. Dos envios de la misma foto (00de509ea8ee4f60972a6c9ec5c7771a.jpg) almacenados de forma independiente (image_id=2 y 3)
+          Diagnostico: especie=Wheat (94.3%), clase=FM-OM, salud=65.2 (good), estres=20.8%
+          Recomendacion de riego: 350 ml | cada 2.0 dias | urgencia=normal
+[PASS] 4. Aislamiento y orden cronologico verificados: Ejemplar A=2 fotos (mas reciente primero), Control B=0 fotos
+[PASS] 5. Recuperacion de fotografias verificada (/uploads/150c4bbee7684dff9b9857abee82bbb6.jpg y /uploads/f9f21f30e11946b0bfe75737064cd5d5.jpg)
+[PASS] 6a. Archivo no admitido rechazado -> HTTP 400: Formato de archivo no soportado. Usa una imagen JPG, PNG o WEBP.
+[PASS] 6b. Imagen corrupta rechazada -> HTTP 400: La imagen está corrupta o incompleta y no se puede procesar.
+[PASS] 6c. Imagen no-trigo rechazada sin guardar -> HTTP 422: La imagen parece corresponder a otra planta u objeto y no a trigo. Por ahora el análisis solo está calibrado para trigo.
+[PASS] 6d. Planta inexistente rechazada -> HTTP 404: Planta no encontrada
+[PASS] 7. Bateria sobre 6 fotos reales unicas de trigo:
+          [1] 00de509ea8ee4f60972a6c9ec5c7771a.jpg -> Wheat (94.3%) | clase=FM-OM | salud=65.2 (good) | estres=20.8% | riego=350 ml cada 2.0 d (normal)
+          [2] 57db7053493548abbb5a9503123067ef.jpg -> Wheat (93.7%) | clase=FM-OM | salud=65.2 (good) | estres=20.8% | riego=350 ml cada 2.0 d (normal)
+          [3] 7454f4085bc145959f486a3d50453ee3.jpg -> Wheat (100.0%) | clase=FM-LD | salud=61.4 (moderate) | estres=42.7% | riego=420 ml cada 1.7 d (normal)
+          [4] bf23c3ca190f41baa1f5c3153641331a.jpg -> Wheat (97.2%) | clase=FM-OM | salud=62.6 (good) | estres=24.0% | riego=350 ml cada 2.0 d (normal)
+          [5] c2207f86851e46a8a5fc06782f9e04bb.jpg -> Wheat (99.4%) | clase=FM-OM | salud=59.3 (moderate) | estres=28.0% | riego=350 ml cada 1.7 d (normal)
+          [6] dda6f208a23141f8a2c036f14d9e1233.jpg -> Wheat (99.2%) | clase=RJ-SD | salud=53.7 (moderate) | estres=49.4% | riego=420 ml cada 1.7 d (normal)
+=================================================================
+  RESULTADO FINAL: TODAS LAS PRUEBAS PASARON (10/10 BLOQUES OK | 6 FOTOS DE TRIGO VALIDADAS)
+=================================================================
