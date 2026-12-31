@@ -2,15 +2,4 @@
 
 Plataforma móvil nativa (Android APK) y Aplicación Web Progresiva (PWA) para monitoreo fitosanitario, cámara inteligente con guía de inclinación, motor de recomendaciones agronómicas y operación resiliente sin conexión.
 
-## Estructura modular clave
 
-- **Archivo centralizado de identidad y ajustes:** `flutter_app/lib/core/config/app_config.dart`
-  - Cambia en un solo lugar `appName`, `appTagline`, `logoAssetPath`, paleta de colores, URL del servidor, reglas de inclinación óptica por especie y contrato de IA.
-- **Transferencias desacopladas para conectar tu modelo de IA:**
-  - `flutter_app/lib/core/ai/ai_transfer_dtos.dart`: Contratos `AIAnalysisTransferRequestDto` y `AIAnalysisTransferResponseDto` (imagen + metadatos JSON + telemetría de inclinación).
-  - `flutter_app/lib/core/ai/plant_ai_provider.dart`: Patrón Strategy/Adapter (`RemoteBackendAIProvider`, `CustomEndpointAIProvider` y `OnDeviceHeuristicAIProvider`).
-- **Módulo de Cámara Inteligente e Inclinómetro:** `flutter_app/lib/modules/smart_camera/`
-  - Puente de sensores físicos en Android (`MainActivity.kt` EventChannel) y Web/PWA (`DeviceOrientationEvent`) + analizador óptico de perspectiva, enfoque e iluminación.
-- **Módulo dedicado de Recomendaciones:** `flutter_app/lib/modules/recommendations/screens/recommendations_screen.dart`
-- **Resiliencia Offline-First y Sincronización Diferida:** `flutter_app/lib/core/offline/`
-  - Permite registrar plantas, capturar fotos con pre-análisis local y marcar riegos sin internet, encolando los registros y enviándolos en orden FIFO al reconectar.
